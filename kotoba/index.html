@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ことば帳</title>
+<meta name="claude:search" content="日常で耳にした印象的な言葉や表現をためていく、自分だけの単語帳。言葉・意味・聞いた場面・誰の言葉かを記録し、検索やタグ、お気に入りの星で見返せます。藍色の帯に大きな明朝体で「今日のひとこと」を掲げる、手帳のような見た目。言葉のコレクション、語彙ノート、名言メモとも呼べます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1330);
+--ink:light-dark(#151826,#eef0fa);
+--mute:light-dark(#5b6178,#a9afc8);
+--line:light-dark(#e3e5ee,#2a3160);
+--card:light-dark(#ffffff,#161c40);
+--soft:light-dark(#eef0f8,#1c2350);
+--ai:light-dark(#1b2a6b,#0a0f28);
+--ai-ink:#f3f4fb;
+--shu:light-dark(#d93a26,#ff6a52);
+--star:light-dark(#d93a26,#ff6a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.mincho{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+
+/* hero */
+header{background:var(--ai);color:var(--ai-ink)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.seal{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:6px;background:var(--shu);color:#fff;font:800 18px/1 "Shippori Mincho",serif}
+.count{color:#c3c8e6;font-size:14px}
+.pri{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--shu);color:#fff;font-weight:700}
+.pri:hover{filter:brightness(1.08)}
+.feat{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-top:clamp(24px,4vw,48px)}
+.flabel{font-size:14px;color:#c3c8e6;margin:0 0 6px}
+.fword{margin:0;font:800 clamp(38px,7vw,76px)/1.12 "Shippori Mincho",serif;overflow-wrap:anywhere}
+.fmean{margin:14px 0 0;font-size:17px;color:#e3e6f6;max-width:34em}
+.fside{border-left:2px solid rgba(255,255,255,.25);padding-left:20px;font-size:15px;color:#d6daf0}
+.fside dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.fside dt{color:#9aa1c9}
+.fside dd{margin:0}
+.fbtns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff}
+.ghost:hover{background:rgba(255,255,255,.08)}
+
+/* tools */
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 240px;position:relative}
+.search input{width:100%;min-height:44px;padding:0 14px 0 40px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:15px}
+.tags{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:thin}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px}
+.chip[aria-pressed=true]{background:var(--shu);border-color:var(--shu);color:#fff}
+
+/* list */
+main{min-height:40vh}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px}
+.card .w{margin:0;font:800 26px/1.25 "Shippori Mincho",serif;overflow-wrap:anywhere;padding-right:44px}
+.card .m{margin:0;color:var(--ink);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .meta{color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.card .tg{display:flex;flex-wrap:wrap;gap:6px}
+.card .tg span{font-size:13px;background:var(--soft);border-radius:6px;padding:2px 8px}
+.card .acts{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.card .acts button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:14px}
+.card .acts button:hover{background:var(--soft)}
+.star{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center}
+.star svg{width:24px;height:24px;stroke:var(--mute);fill:none;stroke-width:1.6}
+.star[aria-pressed=true] svg{fill:var(--star);stroke:var(--star)}
+.by{font-size:12px;color:var(--shu);border:1px solid currentColor;border-radius:4px;padding:0 6px}
+.empty{text-align:center;padding:48px 16px;color:var(--mute)}
+.empty .big{font:800 clamp(28px,5vw,44px)/1.2 "Shippori Mincho",serif;color:var(--ink);margin:0 0 12px}
+.empty p{max-width:34em;margin:8px auto}
+.note{font-size:14px;color:var(--mute)}
+.status{font-size:14px;color:var(--mute);margin:0 0 12px}
+
+/* dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(8,10,30,.55)}
+form.f{padding:22px;display:grid;gap:14px}
+form.f h2{margin:0;font-size:20px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+label input,label textarea{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+label textarea{min-height:84px;resize:vertical}
+#fWord{font:800 22px "Shippori Mincho",serif}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px}
+.chk input{width:22px;height:22px;min-height:0}
+.fbar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.sec{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent}
+.err{color:var(--shu);font-size:14px;margin:0}
+
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 24px)}
+.toast[hidden]{display:none}
+.toast button{min-height:36px;border:0;border-radius:999px;padding:0 14px;background:var(--shu);color:#fff;font-weight:700}
+
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+footer code{background:var(--soft);padding:1px 6px;border-radius:4px;color:var(--ink)}
+
+@media(max-width:720px){.feat{grid-template-columns:minmax(0,1fr)}.fside{border-left:0;border-top:1px solid rgba(255,255,255,.25);padding:14px 0 0}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <h1><span class="seal">言</span>ことば帳 <span class="count" id="count"></span></h1>
+      <button class="pri" id="addBtn" type="button">＋ 言葉を記録</button>
+    </div>
+    <div class="feat" id="feat">
+      <div>
+        <p class="flabel" id="fLabel">今日のひとこと</p>
+        <p class="fword" id="fWordShow">耳に残った言葉を、ここに。</p>
+        <p class="fmean" id="fMean">誰かのひとこと、看板の文句、ドラマのせりふ。いいなと思った言葉を書きとめておく場所です。</p>
+      </div>
+      <div class="fside" id="fSide">
+        <dl id="fDl"></dl>
+        <div class="fbtns">
+          <button class="ghost" id="shuffle" type="button">ほかの言葉</button>
+          <button class="ghost" id="fEdit" type="button" hidden>編集</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="tools band">
+  <div class="wrap">
+    <div class="trow">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="言葉・意味・場面で探す" aria-label="検索">
+      </div>
+      <div class="seg" role="group" aria-label="表示">
+        <button type="button" id="vAll" aria-pressed="true">すべて</button>
+        <button type="button" id="vFav" aria-pressed="false">★ お気に入り</button>
+      </div>
+      <select id="sort" aria-label="並び順">
+        <option value="new">新しい順</option>
+        <option value="old">古い順</option>
+        <option value="kana">五十音順</option>
+      </select>
+    </div>
+    <div class="tags" id="tags"></div>
+  </div>
+</div>
+
+<main class="band">
+  <div class="wrap">
+    <p class="status" id="status">読み込み中…</p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden></div>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span>Claudeとの会話で「この言葉いいね」と言うと、Claudeがここに記録します（<span class="by">Claude</span> の印つき）。</span>
+    <button class="sec" id="copyAll" type="button">すべてテキストでコピー</button>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <form class="f" id="form">
+    <h2 id="dTitle">言葉を記録</h2>
+    <label>言葉・表現
+      <input id="fWord" required autocomplete="off" placeholder="例：段取り八分">
+    </label>
+    <label>意味・いいと思ったところ
+      <textarea id="fMeanIn" placeholder="どんな意味か、なぜ心に残ったか"></textarea>
+    </label>
+    <div class="two">
+      <label>どこで聞いた
+        <input id="fWhere" autocomplete="off" placeholder="例：朝の会議、ラジオ">
+      </label>
+      <label>誰の言葉
+        <input id="fWho" autocomplete="off" placeholder="例：先輩、祖母">
+      </label>
+    </div>
+    <div class="two">
+      <label>日付
+        <input id="fDate" type="date">
+      </label>
+      <label>タグ（読点か空白で区切る）
+        <input id="fTags" autocomplete="off" placeholder="例：仕事、ことわざ">
+      </label>
+    </div>
+    <label class="chk"><input type="checkbox" id="fFav"> ★ お気に入りにする</label>
+    <p class="err" id="fErr" hidden></p>
+    <div class="fbar">
+      <button class="sec" type="button" id="cancel">やめる</button>
+      <button class="pri" type="submit" id="save">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden><span id="tMsg"></span><button type="button" id="tUndo">元に戻す</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const fmtDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : ''; };
+const splitTags = s => [...new Set(String(s || '').split(/[、,，\s]+/).map(t => t.trim()).filter(Boolean))];
+const starSvg = '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" stroke-linejoin="round"/></svg>';
+
+let db = null, col = null, items = [], loaded = false, canWrite = true;
+let view = 'all', tag = '', featId = '', editing = null, undoData = null, toastT = 0;
+
+const norm = d => ({
+  id: d.id,
+  word: String(d.word || ''),
+  meaning: String(d.meaning || ''),
+  where: String(d.where || ''),
+  who: String(d.who || ''),
+  date: String(d.date || ''),
+  tags: Array.isArray(d.tags) ? d.tags.map(String) : splitTags(d.tags),
+  fav: !!d.fav,
+  source: String(d.source || 'manual'),
+  createdAt: Number(d.createdAt) || 0
+});
+
+function filtered() {
+  const q = $('q').value.trim().toLowerCase();
+  let list = items.filter(it =>
+    (view !== 'fav' || it.fav) &&
+    (!tag || it.tags.includes(tag)) &&
+    (!q || [it.word, it.meaning, it.where, it.who, it.tags.join(' ')].join(' ').toLowerCase().includes(q)));
+  const s = $('sort').value;
+  const key = it => (it.date || '') + String(it.createdAt).padStart(15, '0');
+  if (s === 'kana') list.sort((a, b) => a.word.localeCompare(b.word, 'ja'));
+  else list.sort((a, b) => s === 'old' ? key(a).localeCompare(key(b)) : key(b).localeCompare(key(a)));
+  return list;
+}
+
+function renderFeat() {
+  const it = items.find(x => x.id === featId);
+  $('fEdit').hidden = !it || !canWrite;
+  $('shuffle').hidden = items.length < 2;
+  if (!it) {
+    $('fLabel').textContent = '今日のひとこと';
+    $('fWordShow').textContent = '耳に残った言葉を、ここに。';
+    $('fMean').textContent = '誰かのひとこと、看板の文句、ドラマのせりふ。いいなと思った言葉を書きとめておく場所です。';
+    $('fDl').innerHTML = '<dt>記録</dt><dd>右上の「＋ 言葉を記録」から</dd><dt>Claude</dt><dd>会話で「この言葉いいね」と言うと記録</dd>';
+    return;
+  }
+  $('fLabel').textContent = it.fav ? '★ 今日のひとこと' : '今日のひとこと';
+  $('fWordShow').textContent = it.word;
+  $('fMean').textContent = it.meaning || '（意味やメモはまだありません）';
+  const rows = [['日付', fmtDate(it.date)], ['場面', it.where], ['誰の', it.who], ['タグ', it.tags.join('、')]].filter(r => r[1]);
+  $('fDl').innerHTML = rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+}
+
+function pickFeat(random) {
+  if (!items.length) { featId = ''; return; }
+  if (!random) {
+    const d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
+    const sorted = [...items].sort((a, b) => a.id.localeCompare(b.id));
+    featId = sorted[seed % sorted.length].id;
+  } else {
+    const others = items.filter(x => x.id !== featId);
+    featId = (others[Math.floor(Math.random() * others.length)] || items[0]).id;
+  }
+}
+
+function renderTags() {
+  const all = {};
+  items.forEach(it => it.tags.forEach(t => all[t] = (all[t] || 0) + 1));
+  const names = Object.keys(all).sort((a, b) => all[b] - all[a] || a.localeCompare(b, 'ja'));
+  if (tag && !all[tag]) tag = '';
+  $('tags').hidden = !names.length;
+  $('tags').innerHTML = [`<button class="chip" type="button" data-tag="" aria-pressed="${!tag}">タグすべて</button>`]
+    .concat(names.map(t => `<button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${t === tag}">${esc(t)} ${all[t]}</button>`)).join('');
+}
+
+function cardHtml(it) {
+  const meta = [fmtDate(it.date), it.where && '場面：' + it.where, it.who && it.who + 'の言葉'].filter(Boolean);
+  return `<article class="card" data-id="${esc(it.id)}">
+    <button class="star" type="button" data-act="fav" aria-pressed="${it.fav}" aria-label="お気に入り" ${canWrite ? '' : 'disabled'}>${starSvg}</button>
+    <h3 class="w">${esc(it.word)}</h3>
+    ${it.meaning ? `<p class="m">${esc(it.meaning)}</p>` : ''}
+    <div class="meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}${it.source === 'claude' ? '<span class="by">Claude</span>' : ''}</div>
+    ${it.tags.length ? `<div class="tg">${it.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+    ${canWrite ? `<div class="acts"><button type="button" data-act="edit">編集</button><button type="button" data-act="del">削除</button></div>` : ''}
+  </article>`;
+}
+
+function render() {
+  $('count').textContent = items.length ? items.length + '語' : '';
+  renderTags();
+  renderFeat();
+  const list = filtered();
+  $('grid').innerHTML = list.map(cardHtml).join('');
+  const emp = $('empty');
+  if (!loaded) { emp.hidden = true; return; }
+  if (!items.length) {
+    emp.hidden = false;
+    emp.innerHTML = `<p class="big">まだ一語もありません</p>
+      <p>今日、耳に残った言葉はありましたか。右上の「＋ 言葉を記録」から書きとめるか、Claudeとの会話で「この言葉いいね」と伝えてください。</p>`;
+  } else if (!list.length) {
+    emp.hidden = false;
+    emp.innerHTML = `<p class="big">見つかりませんでした</p><p>検索の言葉やタグ、★の絞り込みを変えてみてください。</p>`;
+  } else emp.hidden = true;
+}
+
+function openForm(it) {
+  editing = it ? it.id : null;
+  $('dTitle').textContent = it ? '言葉を編集' : '言葉を記録';
+  $('fWord').value = it ? it.word : '';
+  $('fMeanIn').value = it ? it.meaning : '';
+  $('fWhere').value = it ? it.where : '';
+  $('fWho').value = it ? it.who : '';
+  $('fDate').value = it ? it.date : today();
+  $('fTags').value = it ? it.tags.join('、') : (tag || '');
+  $('fFav').checked = it ? it.fav : false;
+  $('fErr').hidden = true;
+  $('dlg').showModal();
+  $('fWord').focus();
+}
+
+function showToast(msg, undo) {
+  undoData = undo || null;
+  $('tMsg').textContent = msg;
+  $('tUndo').hidden = !undo;
+  $('toast').hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { $('toast').hidden = true; undoData = null; }, 6000);
+}
+
+function errText(e) {
+  if (e && e.code === 'quota_exceeded') return '保存できる上限に達しました。古い言葉をいくつか削除してください。';
+  if (e && e.code === 'invalid_argument') return 'このページを編集する権限がないため保存できませんでした。';
+  return '保存できませんでした。通信を確認して、もう一度お試しください。';
+}
+
+async function save(e) {
+  e.preventDefault();
+  if (!col) { $('fErr').textContent = 'まだ保存先につながっていません。少し待ってからお試しください。'; $('fErr').hidden = false; return; }
+  const word = $('fWord').value.trim();
+  if (!word) return;
+  const old = editing && items.find(x => x.id === editing);
+  const data = {
+    word, meaning: $('fMeanIn').value.trim(), where: $('fWhere').value.trim(), who: $('fWho').value.trim(),
+    date: $('fDate').value || today(), tags: splitTags($('fTags').value), fav: $('fFav').checked,
+    source: old ? old.source : 'manual', createdAt: old ? old.createdAt : Date.now()
+  };
+  $('save').disabled = true;
+  try {
+    if (old) await col.doc(old.id).set(data);
+    else { const ref = await col.add(data); featId = ref.id; }
+    $('dlg').close();
+    showToast(old ? '更新しました' : '「' + word + '」を記録しました');
+  } catch (err) {
+    $('fErr').textContent = errText(err); $('fErr').hidden = false;
+  } finally { $('save').disabled = false; }
+}
+
+async function onCard(e) {
+  const b = e.target.closest('button[data-act]'); if (!b || !col) return;
+  const id = b.closest('.card').dataset.id, it = items.find(x => x.id === id); if (!it) return;
+  const act = b.dataset.act;
+  if (act === 'edit') return openForm(it);
+  try {
+    if (act === 'fav') { b.setAttribute('aria-pressed', String(!it.fav)); await col.doc(id).update({ fav: !it.fav }); }
+    if (act === 'del') {
+      const { id: _, ...data } = it;
+      await col.doc(id).delete();
+      showToast('「' + it.word + '」を削除しました', { id, data });
+    }
+  } catch (err) { showToast(errText(err)); }
+}
+
+$('addBtn').addEventListener('click', () => openForm(null));
+$('cancel').addEventListener('click', () => $('dlg').close());
+$('form').addEventListener('submit', save);
+$('grid').addEventListener('click', onCard);
+$('q').addEventListener('input', render);
+$('sort').addEventListener('change', render);
+$('shuffle').addEventListener('click', () => { pickFeat(true); renderFeat(); });
+$('fEdit').addEventListener('click', () => { const it = items.find(x => x.id === featId); if (it) openForm(it); });
+$('tags').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; tag = c.dataset.tag; render(); });
+[['vAll', 'all'], ['vFav', 'fav']].forEach(([id, v]) => $(id).addEventListener('click', () => {
+  view = v; $('vAll').setAttribute('aria-pressed', String(v === 'all')); $('vFav').setAttribute('aria-pressed', String(v === 'fav')); render();
+}));
+$('tUndo').addEventListener('click', async () => {
+  if (!undoData || !col) return; const u = undoData; undoData = null; $('toast').hidden = true;
+  try { await col.doc(u.id).set(u.data); } catch (err) { showToast(errText(err)); }
+});
+$('copyAll').addEventListener('click', async () => {
+  const text = filtered().map(it => [
+    '■ ' + it.word, it.meaning, [fmtDate(it.date), it.where && '場面：' + it.where, it.who && it.who + 'の言葉'].filter(Boolean).join(' / '),
+    it.tags.length ? 'タグ：' + it.tags.join('、') : ''].filter(Boolean).join('\n')).join('\n\n');
+  try { await navigator.clipboard.writeText(text || '（言葉はまだありません）'); showToast('コピーしました'); }
+  catch { showToast('コピーできませんでした'); }
+});
+
+render();
+
+(async () => {
+  const timer = setTimeout(() => { if (!loaded) $('status').textContent = '保存先にまだつながりません。通信状況を確認してください。'; }, 10000);
+  try { db = await window.claude?.use?.('db'); } catch { db = null; }
+  if (!db) {
+    clearTimeout(timer);
+    $('status').textContent = 'このページを開いている場所では保存先が使えません。claude.ai にサインインして開いてください。';
+    $('addBtn').disabled = true;
+    return;
+  }
+  try {
+    const user = await window.claude.use('user');
+    const w = user && user.can ? await user.can('data.write') : null;
+    if (w === false) { canWrite = false; $('addBtn').hidden = true; }
+  } catch {}
+  col = db.collection('words');
+  col.onSnapshot(snap => {
+    items = snap.docs.filter(d => d.exists).map(d => norm({ ...d.data(), id: d.id }));
+    if (!snap.metadata.fromCache) { loaded = true; clearTimeout(timer); }
+    if (!featId || !items.some(x => x.id === featId)) pickFeat(false);
+    $('status').textContent = loaded ? '' : '前回の内容を表示しています（最新を確認中）';
+    $('status').hidden = loaded;
+    render();
+  }, err => {
+    clearTimeout(timer); loaded = true;
+    $('status').hidden = false;
+    $('status').textContent = err && err.code === 'revoked' ? '保存先との接続が切れました。' : '言葉を読み込めませんでした。';
+    render();
+  });
+})();
+}
+</script>
+</body>
+</html>
