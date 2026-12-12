@@ -60,6 +60,7 @@ header{background:var(--ai);color:var(--ai-ink)}
 .seg button{min-height:44px;padding:0 14px;border:0;background:transparent;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 select{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:15px}
+.tags[hidden]{display:none}
 .tags{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:thin}
 .chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px}
 .chip[aria-pressed=true]{background:var(--shu);border-color:var(--shu);color:#fff}
@@ -124,7 +125,7 @@ footer code{background:var(--soft);padding:1px 6px;border-radius:4px;color:var(-
     <div class="feat" id="feat">
       <div>
         <p class="flabel" id="fLabel">今日のひとこと</p>
-        <p class="fword" id="fWordShow">耳に残った言葉を、ここに。</p>
+        <p class="fword" id="fWordShow">耳に残った<br>ひとことを。</p>
         <p class="fmean" id="fMean">誰かのひとこと、看板の文句、ドラマのせりふ。いいなと思った言葉を書きとめておく場所です。</p>
       </div>
       <div class="fside" id="fSide">
@@ -254,7 +255,7 @@ function renderFeat() {
   $('shuffle').hidden = items.length < 2;
   if (!it) {
     $('fLabel').textContent = '今日のひとこと';
-    $('fWordShow').textContent = '耳に残った言葉を、ここに。';
+    $('fWordShow').innerHTML = '耳に残った<br>ひとことを。';
     $('fMean').textContent = '誰かのひとこと、看板の文句、ドラマのせりふ。いいなと思った言葉を書きとめておく場所です。';
     $('fDl').innerHTML = '<dt>記録</dt><dd>右上の「＋ 言葉を記録」から</dd><dt>Claude</dt><dd>会話で「この言葉いいね」と言うと記録</dd>';
     return;
